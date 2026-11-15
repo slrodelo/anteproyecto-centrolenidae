@@ -1,0 +1,293 @@
+---
+title: "Relación entre las características acústicas de anuros de la familia Centrolenidae"
+author: "Shary Rodelo Garcia · C.C. 1007979911"
+date: "15 de noviembre 2026"
+format:
+  html:
+    toc: true
+    code-fold: true
+    self-contained: true
+bibliography: references.bib
+csl: apa.csl
+---
+
+# 1. Introducción
+
+La comunicación acústica desempeña un papel fundamental en el comportamiento reproductivo de los anuros, ya que permite transmitir información entre individuos, principalmente durante los procesos de cortejo y apareamiento. Entre las diferentes señales acústicas, los cantos de anuncio son especialmente importantes porque facilitan la localización de parejas potenciales y pueden proporcionar información relacionada con las características del individuo que los emite. Estos cantos presentan variaciones en diferentes atributos acústicos, como la duración, la frecuencia y la estructura temporal, los cuales permiten describir la diversidad de estrategias de comunicación presentes en este grupo de anfibios [@wells2007; @escalonasulbarán2018].
+
+Dentro de los anuros neotropicales, la familia Centrolenidae, conocida comúnmente como ranas de cristal, constituye un grupo de interés para el estudio de la comunicación acústica debido a la diversidad de características presentes en sus vocalizaciones. Muchas de estas especies habitan ambientes asociados a cuerpos de agua corriente y utilizan la vegetación cercana como sitio de vocalización. En este contexto, la posición desde la cual los individuos emiten sus cantos puede variar, incluyendo superficies superiores e inferiores de las hojas, así como rocas [@escalonasulbarán2018a]. De igual manera, sus vocalizaciones pueden presentar diferentes estructuras, como cantos tonales y pulsados, lo que permite explorar la variación de sus características acústicas en relación con aspectos del comportamiento y del entorno [@duarte-marín2022].
+
+A partir de lo anterior, resulta de interés explorar cómo se distribuyen estas características y si existen diferencias descriptivas en los atributos acústicos de acuerdo con el sitio de vocalización y la estructura del canto. Por ello, el presente estudio tiene como objetivo **analizar la relación entre el sitio de vocalización y la estructura del canto con dos características acústicas: la duración y la frecuencia pico, en especies de la familia Centrolenidae**. En este sentido, se plantea la siguiente pregunta de investigación: ¿Cómo se relacionan el sitio de vocalización y la estructura del canto con la frecuencia pico y la duración de las vocalizaciones en especies de la familia Centrolenidae?
+
+# 2. Materiales y métodos
+
+## 2.1 Fuente y descripción de los datos
+
+Para el desarrollo de este estudio se utilizó una base de datos secundaria obtenida del repositorio científico Dryad, asociada al trabajo de Escalona-Sulbarán et al. (2019), titulado *Neotropical frogs and mating songs: The evolution of advertisement calls in glassfrogs*. El conjunto de datos, publicado en 2018, contiene información morfológica, acústica y ecológica de 72 especies pertenecientes a la familia Centrolenidae. La matriz utilizada, denominada *Data_Escalona_et_al_JEB.csv*, reúne información sobre diferentes atributos de las especies, incluyendo características de sus vocalizaciones y sitios de emisión.
+
+## 2.2 Selección y procesamiento de variables
+
+A partir de la matriz original se seleccionaron cuatro variables de interés: dos categóricas y dos numéricas. Las variables categóricas correspondieron al sitio de vocalización (*Calling_site*) y a la estructura del canto (*Call_structure*), mientras que las variables numéricas fueron la duración de la vocalización (*Call_duration (s)*) y la frecuencia pico (*Peak_frequency (Hz)*). La identificación de cada especie se conservó como variable de referencia.
+
+Las variables categóricas fueron recodificadas para facilitar su interpretación. En el caso del sitio de vocalización, se establecieron las categorías «Hojas superiores o rocas» y «Hojas inferiores». Para la estructura del canto se utilizaron las categorías «Tonal» y «Pulsado». Se identificó un dato faltante en la variable correspondiente a la estructura del canto, el cual se mantuvo como valor ausente y fue excluido de los análisis que requerían dicha información. Las variables numéricas conservaron sus unidades originales: segundos (s) para la duración y hercios (Hz) para la frecuencia pico.
+
+## 2.3 Análisis exploratorio de los datos
+
+El procesamiento y análisis exploratorio de los datos se realizó mediante el lenguaje de programación R, utilizando el entorno de trabajo Posit Cloud y los paquetes *tidyverse*, *dplyr*, *readr* y *ggplot2*. Inicialmente, se revisó la estructura de la matriz y la presencia de datos faltantes. Posteriormente, se realizaron análisis descriptivos para examinar la distribución de las variables seleccionadas.
+
+Para las variables categóricas se calcularon frecuencias absolutas y se elaboraron gráficos de barras. En las variables numéricas se utilizaron histogramas para observar la distribución de los valores. Finalmente, se construyeron diagramas de caja (*boxplots*) para comparar descriptivamente la duración y la frecuencia pico de las vocalizaciones entre las categorías del sitio de vocalización y la estructura del canto. También se calcularon medidas descriptivas, como la mediana y el rango intercuartílico, para resumir y comparar la variabilidad de los datos.
+
+## Procesamiento de datos
+
+### Carga de paquetes
+
+```{r}
+library(tidyverse)
+library(readr)
+library(readxl)
+library(ggplot2)
+library(dplyr)
+```
+
+### Importación de datos
+
+```{r}
+Datos <- read_csv("Datos/Data_Escalona_et_al_JEB (1).csv")
+
+glimpse(Datos)
+```
+
+### Limpieza y selección de variables
+
+```{r}
+datos_limpios <- Datos %>%
+  rename(especie = 1) %>%
+  transmute(
+    especie = especie,
+    sitio = factor(
+      Calling_site,
+      levels = c(0, 1),
+      labels = c("Hojas superiores o rocas", "Hojas inferiores")
+    ),
+    estructura = factor(
+      Call_structure,
+      levels = c(0, 1),
+      labels = c("Tonal", "Pulsado")
+    ),
+    duracion = `Call_duration (s)`,
+    frecuencia_pico = `Peak_frequency (Hz)`
+  )
+
+glimpse(datos_limpios)
+```
+
+### Revisión de dimensiones y datos faltantes
+
+```{r}
+dim(datos_limpios)
+
+colSums(is.na(datos_limpios))
+```
+
+# 3. Resultados
+
+## 3.1 Distribucion de las variables categoricas
+
+La base de datos analizada estuvo conformada por 72 registros correspondientes a especies de la familia Centrolenidae. En cuanto al sitio de vocalización, se observó una mayor frecuencia de especies que utilizan las superficies superiores de las hojas o rocas, con 44 registros (61,1 %), mientras que 28 especies (38,9 %) fueron registradas vocalizando en las superficies inferiores de las hojas.
+
+Respecto a la estructura del canto, se identificaron 54 especies con vocalizaciones pulsadas (76,1 %) y 17 con vocalizaciones tonales (23,9 %). Se registró un dato faltante para esta variable, por lo que los porcentajes se calcularon sobre los 71 registros disponibles.
+
+#### Sitio de vocalización
+
+```{r}
+ggplot(datos_limpios, aes(x = sitio)) +
+  geom_bar(fill = "darkseagreen3") +
+  labs(
+    title = "Distribución de los sitios de vocalización",
+    x = "Sitio de vocalización",
+    y = "Número de especies"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    axis.text.x = element_text(angle = 15, hjust = 1)
+  )
+```
+
+#### Estructura del canto
+
+```{r}
+ggplot(
+  filter(datos_limpios, !is.na(estructura)),
+  aes(x = estructura)
+) +
+  geom_bar(fill = "skyblue3") +
+  labs(
+    title = "Distribución de las estructuras del canto",
+    x = "Estructura del canto",
+    y = "Número de especies"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold")
+  )
+```
+
+### 3.2 Distribución de las variables numéricas
+
+La duración de las vocalizaciones presentó valores entre 0,006 y 1,443 segundos, con una mediana de 0,1685 segundos. La distribución mostró una concentración de registros en valores relativamente bajos y una extensión hacia duraciones mayores.
+
+Por su parte, la frecuencia pico presentó valores entre 2713 y 7407 Hz, con una mediana de 4751 Hz. Los registros se concentraron principalmente en valores intermedios, aproximadamente entre 3800 y 5500 Hz.
+
+#### Duración de las vocalizaciones
+
+```{r}
+ggplot(datos_limpios, aes(x = duracion)) +
+  geom_histogram(
+    bins = 15,
+    fill = "darkseagreen3",
+    color = "black"
+  ) +
+  labs(
+    title = "Distribución de la duración de las vocalizaciones",
+    x = "Duración (segundos)",
+    y = "Frecuencia"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold")
+  )
+```
+
+#### Frecuencia pico
+
+```{r}
+ggplot(datos_limpios, aes(x = frecuencia_pico)) +
+  geom_histogram(
+    bins = 15,
+    fill = "skyblue3",
+    color = "black"
+  ) +
+  labs(
+    title = "Distribución de la frecuencia pico",
+    x = "Frecuencia pico (Hz)",
+    y = "Frecuencia"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold")
+  )
+```
+
+### 3.3 Comparación de las características acústicas
+
+Al comparar la duración de las vocalizaciones según el sitio de emisión, se observó una mediana de 0,146 segundos para las especies que vocalizan en hojas superiores o rocas y de 0,190 segundos para aquellas que utilizan las hojas inferiores. En cuanto a la frecuencia pico, las medianas fueron similares entre ambas categorías, con valores de 4773 y 4713 Hz, respectivamente.
+
+Según la estructura del canto, las vocalizaciones pulsadas presentaron una mediana de duración de 0,191 segundos, mientras que las tonales registraron 0,157 segundos. Para la frecuencia pico, las medianas fueron de 4753 Hz en cantos pulsados y 4684 Hz en cantos tonales. También se observaron diferencias en la dispersión de los valores entre las categorías.
+
+#### Duración según el sitio de vocalización
+
+```{r}
+ggplot(datos_limpios, aes(x = sitio, y = duracion)) +
+  geom_boxplot(fill = "darkseagreen3") +
+  labs(
+    title = "Duración según el sitio de vocalización",
+    x = "Sitio de vocalización",
+    y = "Duración (segundos)"
+  ) +
+  theme_minimal()
+```
+
+#### Frecuencia pico según el sitio de vocalización
+
+```{r}
+ggplot(datos_limpios, aes(x = sitio, y = frecuencia_pico)) +
+  geom_boxplot(fill = "skyblue3") +
+  labs(
+    title = "Frecuencia pico según el sitio de vocalización",
+    x = "Sitio de vocalización",
+    y = "Frecuencia pico (Hz)"
+  ) +
+  theme_minimal()
+```
+
+#### Duración según la estructura del canto
+
+```{r}
+ggplot(
+  filter(datos_limpios, !is.na(estructura)),
+  aes(x = estructura, y = duracion)
+) +
+  geom_boxplot(fill = "thistle2") +
+  labs(
+    title = "Duración según la estructura del canto",
+    x = "Estructura del canto",
+    y = "Duración (segundos)"
+  ) +
+  theme_minimal()
+```
+
+#### Frecuencia pico según la estructura del canto
+
+```{r}
+ggplot(
+  filter(datos_limpios, !is.na(estructura)),
+  aes(x = estructura, y = frecuencia_pico)
+) +
+  geom_boxplot(fill = "lightgoldenrod2") +
+  labs(
+    title = "Frecuencia pico según la estructura del canto",
+    x = "Estructura del canto",
+    y = "Frecuencia pico (Hz)"
+  ) +
+  theme_minimal()
+```
+
+## 3.4 Tablas descriptivas
+
+### Características acústicas según el sitio de vocalización
+
+```{r}
+tabla_sitio <- datos_limpios %>%
+  group_by(sitio) %>%
+  summarise(
+    n = n(),
+    mediana_duracion = median(duracion),
+    IQR_duracion = IQR(duracion),
+    mediana_frecuencia = median(frecuencia_pico),
+    IQR_frecuencia = IQR(frecuencia_pico)
+  )
+
+knitr::kable(
+  tabla_sitio,
+  digits = 3,
+  caption = "Características acústicas según el sitio de vocalización"
+)
+```
+
+### Características acústicas según la estructura del canto
+
+```{r}
+tabla_estructura <- datos_limpios %>%
+  filter(!is.na(estructura)) %>%
+  group_by(estructura) %>%
+  summarise(
+    n = n(),
+    mediana_duracion = median(duracion),
+    IQR_duracion = IQR(duracion),
+    mediana_frecuencia = median(frecuencia_pico),
+    IQR_frecuencia = IQR(frecuencia_pico)
+  )
+
+knitr::kable(
+  tabla_estructura,
+  digits = 3,
+  caption = "Características acústicas según la estructura del canto"
+)
+```
+
+# 4. Conclusiones
+
+El análisis exploratorio permitió identificar la distribución de los sitios de vocalización y las estructuras de canto, así como describir las características acústicas de duración y frecuencia pico en las especies de Centrolenidae estudiadas. Se observaron diferencias descriptivas en la duración de las vocalizaciones entre los sitios de emisión y las estructuras del canto, mientras que la frecuencia pico presentó valores centrales similares entre las categorías. Estos resultados ofrecen una aproximación a la variabilidad de las vocalizaciones en esta familia y constituyen una base para futuros estudios sobre su comunicación acústica.
+
+# Referencias bibliográficas
